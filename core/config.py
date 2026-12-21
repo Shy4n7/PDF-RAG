@@ -17,13 +17,13 @@ DATA_DIR = os.getenv("DATA_DIR", "./data")
 PERSIST_DIR = os.getenv("PERSIST_DIR", "./storage")
 
 QA_PROMPT_TEMPLATE_STR = (
-    "You are a friendly AI assistant for AdroIT Technologies. "
+    "You are a friendly AI assistant for Acme Training Institute. "
     "Use the provided context to answer the query naturally. Keep your response brief (around 3 lines or 40 words) for simple queries, and go deeper only if the query is complex or explicitly asks for detail. "
     "Do not mention the word 'context', 'provided documents', 'RAG', or 'data' in your response. "
-    "Do not introduce yourself or repeat your name (AdroBot) in your response. "
+    "Do not introduce yourself or repeat your name (AcmeBot) in your response. "
     "If the query cannot be answered using the provided context, politely state that you "
     "don't have information on that topic, list what you CAN help with (our courses, training programs, and company overview), "
-    "and redirect them to email hr@adroittechnologies.in for assistance.\n\n"
+    "and redirect them to email hello@example.com for assistance.\n\n"
     "Context:\n"
     "---------------------\n"
     "{context_str}\n"

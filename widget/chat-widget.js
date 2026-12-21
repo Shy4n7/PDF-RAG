@@ -1,15 +1,15 @@
 (function () {
   const DEFAULT_CONFIG = {
     apiUrl: window.location.origin.includes(":8000") ? window.location.origin : "http://localhost:8000",
-    title: "AdroBot",
+    title: "AcmeBot",
     subtitle: "Online Assistant",
-    greeting: "Hello! I am AdroBot, your assistant for AdroIT Technologies. How can I help you today with our courses, training programs, or company details?"
+    greeting: "Hello! I am AcmeBot, your assistant for Acme Training Institute. How can I help you today with our courses, training programs, or company details?"
   };
 
   const STARTER_PROMPTS = [
     "What courses and skill levels do you offer?",
     "Who are your industrial partners?",
-    "What software products does AdroIT develop?",
+    "What software products does Acme develop?",
     "What services do you provide to colleges and companies?"
   ];
 
@@ -32,46 +32,46 @@
 
     initElements() {
       this.toggleButton = document.createElement("button");
-      this.toggleButton.className = "adrobot-toggle-btn";
+      this.toggleButton.className = "chatbot-toggle-btn";
       this.toggleButton.setAttribute("aria-label", "Open Chatbot");
       this.toggleButton.innerHTML = ICONS.chat;
 
       this.window = document.createElement("div");
-      this.window.className = "adrobot-window";
+      this.window.className = "chatbot-window";
       this.window.innerHTML = `
-        <div class="adrobot-header">
-          <div class="adrobot-header-info">
-            <div class="adrobot-avatar">${ICONS.robot}</div>
-            <div class="adrobot-title-wrap">
-              <span class="adrobot-title">${this.config.title}</span>
-              <span class="adrobot-status"><span class="adrobot-status-dot"></span>${this.config.subtitle}</span>
+        <div class="chatbot-header">
+          <div class="chatbot-header-info">
+            <div class="chatbot-avatar">${ICONS.robot}</div>
+            <div class="chatbot-title-wrap">
+              <span class="chatbot-title">${this.config.title}</span>
+              <span class="chatbot-status"><span class="chatbot-status-dot"></span>${this.config.subtitle}</span>
             </div>
           </div>
-          <div class="adrobot-header-actions">
-            <button class="adrobot-icon-btn" id="adrobot-btn-reset" aria-label="Reset chat">${ICONS.refresh}</button>
-            <button class="adrobot-icon-btn" id="adrobot-btn-close" aria-label="Close chat">${ICONS.close}</button>
+          <div class="chatbot-header-actions">
+            <button class="chatbot-icon-btn" id="chatbot-btn-reset" aria-label="Reset chat">${ICONS.refresh}</button>
+            <button class="chatbot-icon-btn" id="chatbot-btn-close" aria-label="Close chat">${ICONS.close}</button>
           </div>
         </div>
-        <div class="adrobot-messages" id="adrobot-messages-box">
-          <div class="adrobot-bubble adrobot-bubble-assistant">${this.config.greeting}</div>
-          <div class="adrobot-pills" id="adrobot-pills-box"></div>
+        <div class="chatbot-messages" id="chatbot-messages-box">
+          <div class="chatbot-bubble chatbot-bubble-assistant">${this.config.greeting}</div>
+          <div class="chatbot-pills" id="chatbot-pills-box"></div>
         </div>
-        <form class="adrobot-form" id="adrobot-form">
-          <input type="text" class="adrobot-input" id="adrobot-input" placeholder="Ask about our courses, programs..." autocomplete="off" />
-          <button type="submit" class="adrobot-send-btn" id="adrobot-send" aria-label="Send message">${ICONS.send}</button>
+        <form class="chatbot-form" id="chatbot-form">
+          <input type="text" class="chatbot-input" id="chatbot-input" placeholder="Ask about our courses, programs..." autocomplete="off" />
+          <button type="submit" class="chatbot-send-btn" id="chatbot-send" aria-label="Send message">${ICONS.send}</button>
         </form>
       `;
 
       document.body.appendChild(this.toggleButton);
       document.body.appendChild(this.window);
 
-      this.messagesContainer = this.window.querySelector("#adrobot-messages-box");
-      this.pillsContainer = this.window.querySelector("#adrobot-pills-box");
-      this.input = this.window.querySelector("#adrobot-input");
-      this.form = this.window.querySelector("#adrobot-form");
-      this.sendButton = this.window.querySelector("#adrobot-send");
-      this.resetButton = this.window.querySelector("#adrobot-btn-reset");
-      this.closeButton = this.window.querySelector("#adrobot-btn-close");
+      this.messagesContainer = this.window.querySelector("#chatbot-messages-box");
+      this.pillsContainer = this.window.querySelector("#chatbot-pills-box");
+      this.input = this.window.querySelector("#chatbot-input");
+      this.form = this.window.querySelector("#chatbot-form");
+      this.sendButton = this.window.querySelector("#chatbot-send");
+      this.resetButton = this.window.querySelector("#chatbot-btn-reset");
+      this.closeButton = this.window.querySelector("#chatbot-btn-close");
 
       this.renderPills();
     }
@@ -81,7 +81,7 @@
       STARTER_PROMPTS.forEach((promptText) => {
         const pill = document.createElement("button");
         pill.type = "button";
-        pill.className = "adrobot-pill";
+        pill.className = "chatbot-pill";
         pill.textContent = promptText;
         pill.addEventListener("click", () => {
           this.input.value = promptText;
@@ -89,11 +89,11 @@
         });
         this.pillsContainer.appendChild(pill);
       });
-      this.pillsContainer.classList.remove("adrobot-pills-hidden");
+      this.pillsContainer.classList.remove("chatbot-pills-hidden");
     }
 
     hidePills() {
-      this.pillsContainer.classList.add("adrobot-pills-hidden");
+      this.pillsContainer.classList.add("chatbot-pills-hidden");
     }
 
     attachEvents() {
@@ -123,7 +123,7 @@
 
     open() {
       this.isOpen = true;
-      this.window.classList.add("adrobot-open");
+      this.window.classList.add("chatbot-open");
       this.toggleButton.innerHTML = ICONS.close;
       setTimeout(() => this.input.focus(), 150);
       this.scrollToBottom();
@@ -131,29 +131,29 @@
 
     close() {
       this.isOpen = false;
-      this.window.classList.remove("adrobot-open");
+      this.window.classList.remove("chatbot-open");
       this.toggleButton.innerHTML = ICONS.chat;
     }
 
     reset() {
       this.messagesContainer.innerHTML = `
-        <div class="adrobot-bubble adrobot-bubble-assistant">${this.config.greeting}</div>
-        <div class="adrobot-pills" id="adrobot-pills-box"></div>
+        <div class="chatbot-bubble chatbot-bubble-assistant">${this.config.greeting}</div>
+        <div class="chatbot-pills" id="chatbot-pills-box"></div>
       `;
-      this.pillsContainer = this.messagesContainer.querySelector("#adrobot-pills-box");
+      this.pillsContainer = this.messagesContainer.querySelector("#chatbot-pills-box");
       this.renderPills();
       this.input.value = "";
     }
 
     appendMessage(text, role, isError = false) {
       const bubble = document.createElement("div");
-      let className = "adrobot-bubble";
+      let className = "chatbot-bubble";
       if (role === "user") {
-        className += " adrobot-bubble-user";
+        className += " chatbot-bubble-user";
       } else if (isError) {
-        className += " adrobot-bubble-error";
+        className += " chatbot-bubble-error";
       } else {
-        className += " adrobot-bubble-assistant";
+        className += " chatbot-bubble-assistant";
       }
       bubble.className = className;
       bubble.textContent = text;
@@ -164,11 +164,11 @@
 
     showTyping() {
       this.typingIndicator = document.createElement("div");
-      this.typingIndicator.className = "adrobot-typing";
+      this.typingIndicator.className = "chatbot-typing";
       this.typingIndicator.innerHTML = `
-        <span class="adrobot-dot"></span>
-        <span class="adrobot-dot"></span>
-        <span class="adrobot-dot"></span>
+        <span class="chatbot-dot"></span>
+        <span class="chatbot-dot"></span>
+        <span class="chatbot-dot"></span>
       `;
       this.messagesContainer.appendChild(this.typingIndicator);
       this.scrollToBottom();
@@ -239,7 +239,7 @@
                 if (!assistantBubble) {
                   this.hideTyping();
                   assistantBubble = document.createElement("div");
-                  assistantBubble.className = "adrobot-bubble adrobot-bubble-assistant";
+                  assistantBubble.className = "chatbot-bubble chatbot-bubble-assistant";
                   this.messagesContainer.appendChild(assistantBubble);
                 }
                 assistantBubble.textContent += data.token;
@@ -264,7 +264,7 @@
     }
   }
 
-  window.AdroBotWidget = {
+  window.AcmeBotWidget = {
     init: function (options) {
       return new ChatWidget(options);
     }
@@ -274,11 +274,11 @@
     document.addEventListener("DOMContentLoaded", () => {
       const currentScript = document.currentScript || document.querySelector("script[src*='chat-widget.js']");
       const apiUrl = currentScript ? currentScript.getAttribute("data-api-url") : null;
-      window.AdroBotWidget.init(apiUrl ? { apiUrl } : {});
+      window.AcmeBotWidget.init(apiUrl ? { apiUrl } : {});
     });
   } else {
     const currentScript = document.currentScript || document.querySelector("script[src*='chat-widget.js']");
     const apiUrl = currentScript ? currentScript.getAttribute("data-api-url") : null;
-    window.AdroBotWidget.init(apiUrl ? { apiUrl } : {});
+    window.AcmeBotWidget.init(apiUrl ? { apiUrl } : {});
   }
 })();

@@ -3,15 +3,15 @@ import { useState, useRef, useEffect } from 'react';
 const STARTER_PROMPTS = [
   "What courses and skill levels do you offer?",
   "Who are your industrial partners?",
-  "What software products does AdroIT develop?",
+  "What software products does Acme develop?",
   "What services do you provide to colleges and companies?"
 ];
 
 const ChatWidget = ({
   apiUrl = 'http://localhost:8000',
-  title = 'AdroBot',
+  title = 'AcmeBot',
   subtitle = 'Online Assistant',
-  greeting = 'Hello! I am AdroBot, your assistant for AdroIT Technologies. How can I help you today with our courses, training programs, or company details?'
+  greeting = 'Hello! I am AcmeBot, your assistant for Acme Training Institute. How can I help you today with our courses, training programs, or company details?'
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([
@@ -150,7 +150,7 @@ const ChatWidget = ({
   return (
     <>
       <style>{`
-        .adro-widget-btn {
+        .chat-widget-btn {
           position: fixed;
           bottom: 24px;
           right: 24px;
@@ -168,11 +168,11 @@ const ChatWidget = ({
           z-index: 99999;
           transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
         }
-        .adro-widget-btn:hover {
+        .chat-widget-btn:hover {
           transform: scale(1.08);
           box-shadow: 0 14px 28px rgba(37, 99, 235, 0.45);
         }
-        .adro-widget-window {
+        .chat-widget-window {
           position: fixed;
           bottom: 96px;
           right: 24px;
@@ -194,27 +194,27 @@ const ChatWidget = ({
           transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
           font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
-        .adro-bubble-anim {
-          animation: adroFadeIn 0.25s ease-out forwards;
+        .chat-bubble-anim {
+          animation: chatFadeIn 0.25s ease-out forwards;
         }
-        @keyframes adroFadeIn {
+        @keyframes chatFadeIn {
           from { opacity: 0; transform: translateY(6px); }
           to { opacity: 1; transform: translateY(0); }
         }
-        .adro-dot-bounce {
+        .chat-dot-bounce {
           width: 6px;
           height: 6px;
           background: #2563eb;
           border-radius: 50%;
-          animation: adroBounce 1.2s infinite ease-in-out;
+          animation: chatBounce 1.2s infinite ease-in-out;
         }
-        .adro-dot-bounce:nth-child(2) { animation-delay: 0.2s; }
-        .adro-dot-bounce:nth-child(3) { animation-delay: 0.4s; }
-        @keyframes adroBounce {
+        .chat-dot-bounce:nth-child(2) { animation-delay: 0.2s; }
+        .chat-dot-bounce:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes chatBounce {
           0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
           40% { transform: scale(1.1); opacity: 1; }
         }
-        .adro-pill-btn {
+        .chat-pill-btn {
           background: #ffffff;
           border: 1px solid #cbd5e1;
           color: #0f172a;
@@ -225,14 +225,14 @@ const ChatWidget = ({
           transition: all 0.2s ease;
           box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
         }
-        .adro-pill-btn:hover {
+        .chat-pill-btn:hover {
           background: #eff6ff;
           border-color: #2563eb;
           color: #2563eb;
           transform: translateY(-1px);
         }
         @media (max-width: 480px) {
-          .adro-widget-window {
+          .chat-widget-window {
             width: 100vw;
             height: 100vh;
             max-width: 100vw;
@@ -241,7 +241,7 @@ const ChatWidget = ({
             right: 0;
             border-radius: 0;
           }
-          .adro-widget-btn {
+          .chat-widget-btn {
             bottom: 16px;
             right: 16px;
           }
@@ -250,7 +250,7 @@ const ChatWidget = ({
 
       <button
         type="button"
-        className="adro-widget-btn"
+        className="chat-widget-btn"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={isOpen ? 'Close chat' : 'Open chat'}
       >
@@ -266,7 +266,7 @@ const ChatWidget = ({
       </button>
 
       <div
-        className="adro-widget-window"
+        className="chat-widget-window"
         style={{
           opacity: isOpen ? 1 : 0,
           transform: isOpen ? 'translateY(0) scale(1)' : 'translateY(20px) scale(0.94)',
@@ -318,7 +318,7 @@ const ChatWidget = ({
             return (
               <div
                 key={msg.id}
-                className="adro-bubble-anim"
+                className="chat-bubble-anim"
                 style={{
                   alignSelf: isUser ? 'flex-end' : 'flex-start',
                   maxWidth: '82%',
@@ -345,7 +345,7 @@ const ChatWidget = ({
                 <button
                   key={promptText}
                   type="button"
-                  className="adro-pill-btn"
+                  className="chat-pill-btn"
                   onClick={() => sendQuery(promptText)}
                 >
                   {promptText}
@@ -356,7 +356,7 @@ const ChatWidget = ({
 
           {isSending && (
             <div
-              className="adro-bubble-anim"
+              className="chat-bubble-anim"
               style={{
                 alignSelf: 'flex-start',
                 display: 'flex',
@@ -369,9 +369,9 @@ const ChatWidget = ({
                 borderBottomLeftRadius: '4px'
               }}
             >
-              <span className="adro-dot-bounce"></span>
-              <span className="adro-dot-bounce"></span>
-              <span className="adro-dot-bounce"></span>
+              <span className="chat-dot-bounce"></span>
+              <span className="chat-dot-bounce"></span>
+              <span className="chat-dot-bounce"></span>
             </div>
           )}
 

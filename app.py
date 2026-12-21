@@ -10,7 +10,7 @@ from core.config import CORS_ORIGINS
 from api.routes import router as api_router, limiter
 
 app = FastAPI(
-    title="AdroIT Chatbot API",
+    title="PDF RAG Chatbot API",
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc"

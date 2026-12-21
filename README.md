@@ -1,181 +1,119 @@
-<img width="1774" height="887" alt="ChatGPT Image Aug 20, 2026, 03_27_10 PM" src="https://github.com/user-attachments/assets/6e52ae59-b1c5-4f55-a728-8e2d4675757e" />
+<img width="1774" height="887" alt="PDF RAG banner" src="https://github.com/user-attachments/assets/6e52ae59-b1c5-4f55-a728-8e2d4675757e" />
 
-# PDF RAG Chatbot Service
+# PDF RAG Chatbot
 
-A modular Retrieval-Augmented Generation (RAG) backend service and embeddable chat widget designed for website landing pages. Load any PDF document, index it using a local FAISS vector database, and chat with it in real-time via Google Gemini.
+**Drop PDFs into a folder and get a chat widget for your website that answers from them, using FAISS search and Google Gemini.**
 
----
+![Chat widget open on the sample landing page](docs/widget.png)
 
-## System Architecture
+*The company in the demo, Acme Training Institute, is fictional.*
 
-The following diagram illustrates the end-to-end RAG pipeline, from document ingestion to real-time token streaming in the landing page widget:
+## Features
+
+- **Website widget** in plain JavaScript (one script tag, no dependencies) or as a React component
+- **Local embeddings.** Documents are embedded on your machine with `all-MiniLM-L6-v2`, so indexing needs no paid API
+- **Saved index.** The FAISS index is stored on disk and reused until the list of files in `data/` changes
+- **Streamed replies** over Server-Sent Events, with starter questions for new visitors
+- **Rate limit** of 15 requests per minute for each IP address
+- **Health endpoint** that returns 503 until the service has a key and documents
+
+## How it works
 
 ```mermaid
 flowchart TD
-    A[data/*.pdf] -->|SimpleDirectoryReader| B[Document Text]
-    B -->|SentenceSplitter: 512 size / 50 overlap| C[Text Chunks]
-    C -->|sentence-transformers/all-MiniLM-L6-v2| D[Embeddings: 384d]
-    D -->|Ingest & Persist| E[(FAISS Vector Store)]
-
-    F[Landing Page Widget / API Query] -->|Embed Query| G[Query Vector]
-    G -->|Similarity Search| E
-    E -->|Retrieve Top 3 Chunks| H[Context Chunks]
-
-    H & F -->|Prompt Formulation| I[Google Gemini API]
-    I -->|SSE Word Streaming| J[Embeddable Chat Widget]
+    A[PDFs in data/] --> B[Chunks: 512 tokens, 50 overlap]
+    B --> C[MiniLM embeddings, 384 values]
+    C --> D[(FAISS index in storage/)]
+    Q[Question from the widget] --> E[Question embedding]
+    E --> D
+    D -->|Top 3 chunks| P[Prompt]
+    Q --> P
+    P --> G[Gemini]
+    G --> W[Reply shown word by word]
 ```
 
----
+## Tech stack
 
-## Implementation Pipeline
+Python, FastAPI, LlamaIndex, FAISS, Sentence Transformers, Google Gemini (`gemini-3.1-flash-lite`), SlowAPI, JavaScript, React
 
-1. **Document Loading**: Reads PDF documents from `data/` using LlamaIndex directory reader.
-2. **Text Chunking**: Splits document pages into overlapping segments (512 token size, 50 token overlap) to preserve contextual boundaries.
-3. **Local Vector Embeddings**: Uses `sentence-transformers/all-MiniLM-L6-v2` to generate 384-dimensional dense vector embeddings locally without third-party embedding API costs.
-4. **FAISS Vector Index**: Stores and searches vectors via a local flat Index (`faiss-cpu`), performing similarity search to retrieve the top 3 most relevant context chunks.
-5. **Caching & Rebuild Detection**: Tracks document checksums in `storage/indexed_files.json`. Skips embedding on startup if files have not changed, enabling sub-second server boot times.
-6. **Generation & SSE Streaming**: Formulates a structured system prompt combining retrieved context and user query, queries `gemini-3.1-flash-lite`, and streams tokens word-by-word over Server-Sent Events (SSE).
+## How to run
 
----
+You need Python 3.10 or newer and a [Gemini API key](https://aistudio.google.com/apikey).
 
-## Core Features
-
-- **Token Streaming (Server-Sent Events / SSE)**: Delivers answers word-by-word with instant time-to-first-token, eliminating waiting periods for users.
-- **Interactive Starter Prompts (Pills)**: Clickable suggestion chips displayed on greeting for instant 1-click questions, auto-collapsing during active chat.
-- **IP Rate Limiting**: Token-bucket rate limiting (15 requests per minute per IP address) powered by `slowapi` to protect API quotas against abuse.
-- **Health & Readiness Probes**: Comprehensive `/api/health` endpoint returning vector store status, doc count, and readiness status for load balancers.
-- **Embeddable Chat Widget**: Drop-in vanilla JS widget (zero external dependencies) and React component for landing page integration.
-
----
-
-## Directory Structure
-
-```text
-├── core/
-│   ├── config.py         # App configuration, constants, prompts
-│   └── rag.py            # FAISS vector store, streaming pipeline, health checks
-├── api/
-│   └── routes.py         # FastAPI endpoints, rate limiting, and SSE streaming
-├── widget/
-│   ├── chat-widget.js    # Embeddable vanilla JS chat widget (SSE streaming + pills)
-│   ├── chat-widget.css   # Widget styling & responsive pill buttons
-│   ├── ChatWidget.jsx    # React component version (SSE streaming + pills)
-│   └── demo.html         # Landing page integration demo
-├── data/                 # PDF knowledge base documents
-├── storage/              # Cached FAISS index and metadata
-├── app.py                # Main FastAPI entry point and static mounter
-├── requirements.txt      # Python dependencies
-├── .env.example          # Environment variables template
-└── README.md
-```
-
----
-
-## Quick Start
-
-### 1. Install Dependencies
 ```bash
+git clone https://github.com/Shy4n7/PDF-RAG.git
+cd PDF-RAG
 pip install -r requirements.txt
+cp .env.example .env    # then add your key
+uvicorn app:app --port 8000
 ```
 
-### 2. Configure Environment
-Create a `.env` file in the root directory:
-```env
-GEMINI_API_KEY=your_gemini_api_key_here
-CORS_ORIGINS=*
-```
+Open `http://localhost:8000/widget/demo.html`. The first question takes longer because it downloads the embedding model and builds the index.
 
-### 3. Launch Server
-```bash
-uvicorn app:app --host 0.0.0.0 --port 8000 --reload
-```
-Interactive API documentation is accessible at `http://localhost:8000/docs`.
+### Use your own documents
 
----
+1. Replace the PDF in `data/`.
+2. Change the company name and contact email in `core/config.py`, and the greeting in the widget file.
+3. Delete `storage/` and restart the server.
 
-## Landing Page Integration
-
-### Option 1: Script Embed (HTML / Any Website)
-Include the stylesheet in `<head>` and the script before `</body>`:
+### Add the widget to a page
 
 ```html
 <link rel="stylesheet" href="http://localhost:8000/widget/chat-widget.css">
-
 <script src="http://localhost:8000/widget/chat-widget.js" data-api-url="http://localhost:8000"></script>
 ```
 
-### Option 2: React Component (React / Next.js / Vite)
-Import `widget/ChatWidget.jsx` into your layout:
+Or in React:
 
 ```jsx
 import ChatWidget from './components/ChatWidget';
 
-function App() {
-  return (
-    <div className="landing-page">
-      <ChatWidget apiUrl="http://localhost:8000" />
-    </div>
-  );
-}
+<ChatWidget apiUrl="http://localhost:8000" />
 ```
 
-### Preview Demo
-With the server running, visit `http://localhost:8000/widget/demo.html` in your browser to test the interactive widget embedded in a landing page.
+## API
 
----
+| Method | Path | Description |
+|---|---|---|
+| GET | `/api/health` | Status, index state and number of documents |
+| POST | `/api/chat` | `{"question": "..."}` returns `{"answer": "..."}` |
+| POST | `/api/chat/stream` | Same request, reply sent as Server-Sent Events |
 
-## API Endpoints
+Interactive docs are at `/docs`.
 
-### 1. Health & Readiness Probe
-- **Endpoint:** `GET /api/health`
-- **Response (HTTP 200 / 503):**
-  ```json
-  {
-    "status": "healthy",
-    "ready": true,
-    "vector_store": "ready",
-    "gemini_configured": true,
-    "indexed_documents": 1
-  }
-  ```
+## Project structure
 
-### 2. Token Streaming Chat (Recommended)
-- **Endpoint:** `POST /api/chat/stream`
-- **Rate Limit:** 15 requests / minute / IP
-- **Request Body:**
-  ```json
-  {
-    "question": "What courses and skill levels do you offer?"
-  }
-  ```
-- **Response (`text/event-stream`):**
-  ```text
-  data: {"token": "We "}
+```text
+core/config.py          settings and prompt
+core/rag.py             index building, retrieval and answers
+api/routes.py           endpoints and rate limits
+widget/chat-widget.js   plain JavaScript widget
+widget/chat-widget.css  widget styles
+widget/ChatWidget.jsx   React version
+widget/demo.html        sample landing page
+data/                   your PDFs (a fictional sample is included)
+storage/                index built on first start, not in git
+app.py                  FastAPI app
+```
 
-  data: {"token": "offer "}
+## Results
 
-  data: [DONE]
-  ```
+Answer quality and response time have not been measured. A small set of questions with known answers would be the next step.
 
-### 3. Synchronous Chat
-- **Endpoint:** `POST /api/chat`
-- **Rate Limit:** 15 requests / minute / IP
-- **Request Body:**
-  ```json
-  {
-    "question": "What services do you provide?"
-  }
-  ```
-- **Response:**
-  ```json
-  {
-    "answer": "We provide specialized training programs, certifications, and technical consulting."
-  }
-  ```
+## Limitations
 
----
+- **Streaming is only visual.** The full answer is generated first, then sent word by word, so the wait for the first word is the full generation time.
+- **Edits to a PDF are not noticed.** Only file names are compared. If you change a file but keep its name, delete `storage/`.
+- **Each question stands alone.** Chat history is not sent to the model.
+- `CORS_ORIGINS` allows every site by default. Set it to your own domain before you deploy.
+- It uses the older `llama-index-llms-gemini` package. `llama-index-llms-google-genai` is its replacement.
 
-## Updating the Knowledge Base
+## What I learned
 
-1. Place updated or new PDF files into the `data/` directory.
-2. The service automatically detects changes in `data/` and rebuilds the FAISS vector index in `storage/` on the next server start or query.
+- Chunk size and overlap decide what the model gets to see, so retrieval settings matter as much as the prompt.
+- Saving the index makes restarts fast, but it needs a reliable way to notice changed documents.
+- A widget that runs on someone else's page needs its own class names, CORS settings and rate limits.
+
+## License
+
+[MIT](LICENSE)
