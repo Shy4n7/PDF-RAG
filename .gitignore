@@ -4,3 +4,8 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Built from data/ on first start
+storage/
+.venv/
+venv/
